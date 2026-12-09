@@ -79,6 +79,18 @@ window.__ModuleLoader__.load({
         '.dsh-ginkgo-setting p { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; }',
         '.dsh-ginkgo-setting label { display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; }',
         '.dsh-ginkgo-setting input { accent-color: var(--dsw-alias-state-business-primary); }',
+        scope + ' [role="presentation"]:has(> [data-shortcut-modal="settings"]) {',
+        '  --dsw-alias-bg-layer-1: #fcf0cc;',
+        '  --dsw-alias-bg-layer-2: #f6e5b6;',
+        '  --dsw-alias-bg-layer-3: #efdaa3;',
+        '  --dsw-alias-bg-layer-4: #ecd098;',
+        '}',
+        scope + '[data-ds-dark-theme] [role="presentation"]:has(> [data-shortcut-modal="settings"]) {',
+        '  --dsw-alias-bg-layer-1: #3d2e1e;',
+        '  --dsw-alias-bg-layer-2: #332719;',
+        '  --dsw-alias-bg-layer-3: #41301f;',
+        '  --dsw-alias-bg-layer-4: #493622;',
+        '}',
       ].join('\n')
     }
 
@@ -170,7 +182,7 @@ window.__ModuleLoader__.load({
           { transform: pose(0.59, 1, 32), opacity: 0.86, offset: 0.60 },
           { transform: pose(0.81, -0.55, -25, 0.62), opacity: 0.83, offset: 0.82 },
           { transform: end, opacity: landingOpacity, offset: 1 },
-        ], { duration: random(6300, 8000), fill: 'both', easing: 'ease-in-out' })
+        ], { duration: random(2000, 4000), fill: 'both', easing: 'ease-in-out' })
         flight = { leaf, animation }
         animation.onfinish = () => {
           leaf.style.transform = end
@@ -300,8 +312,8 @@ window.__ModuleLoader__.load({
               disabled: !current.enabled,
               onChange: event => setPreference('leaves', event.target.checked),
             }), chinese ? '银杏叶飘落' : 'Falling ginkgo leaves'),
-            h('p', null, chinese ? '约每 10–16 秒飘落一片，尊重系统的减少动态效果设置。' :
-              'One leaf every 10–16 seconds. Follows your system reduced motion setting.'))
+            h('p', null, chinese ? '约每 10–16 秒出现一片，2–4 秒落地。遵循系统的减少动态效果设置。' :
+              'One leaf appears every 10–16 seconds and lands in 2–4 seconds. Follows your system reduced motion setting.'))
         }
 
         ctx.effect(() => {
