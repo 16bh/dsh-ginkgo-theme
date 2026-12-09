@@ -119,7 +119,7 @@ window.__ModuleLoader__.load({
         flight = undefined
       }
 
-      function schedule(min = 10000, max = 16000) {
+      function schedule(min = 9000, max = 12000) {
         clearTimeout(timer)
         if (stage?.parentElement?.clientWidth >= 660 && !motion.matches && !document.hidden) {
           timer = setTimeout(drop, random(min, max))
@@ -182,7 +182,7 @@ window.__ModuleLoader__.load({
           { transform: pose(0.59, 1, 32), opacity: 0.86, offset: 0.60 },
           { transform: pose(0.81, -0.55, -25, 0.62), opacity: 0.83, offset: 0.82 },
           { transform: end, opacity: landingOpacity, offset: 1 },
-        ], { duration: random(2000, 4000), fill: 'both', easing: 'ease-in-out' })
+        ], { duration: random(6300, 8000), fill: 'both', easing: 'ease-in-out' })
         flight = { leaf, animation }
         animation.onfinish = () => {
           leaf.style.transform = end
@@ -206,7 +206,7 @@ window.__ModuleLoader__.load({
           leaf.remove()
           return false
         })
-        schedule(2400, 3600)
+        schedule(1500, 2500)
       }
 
       const resize = new ResizeObserver(refreshMotion)
@@ -227,7 +227,7 @@ window.__ModuleLoader__.load({
         stage.setAttribute('aria-hidden', 'true')
         currentColumn.prepend(stage)
         resize.observe(currentColumn)
-        schedule(2400, 3600)
+        schedule(1500, 2500)
       }
 
       // Main panel and sidebar layout changes can replace AppFrame.
@@ -312,8 +312,8 @@ window.__ModuleLoader__.load({
               disabled: !current.enabled,
               onChange: event => setPreference('leaves', event.target.checked),
             }), chinese ? '银杏叶飘落' : 'Falling ginkgo leaves'),
-            h('p', null, chinese ? '约每 10–16 秒出现一片，2–4 秒落地。遵循系统的减少动态效果设置。' :
-              'One leaf appears every 10–16 seconds and lands in 2–4 seconds. Follows your system reduced motion setting.'))
+            h('p', null, chinese ? '约每 9–12 秒出现一片，6.3–8 秒落地。遵循系统的减少动态效果设置。' :
+              'One leaf appears every 9–12 seconds and lands in 6.3–8 seconds. Follows your system reduced motion setting.'))
         }
 
         ctx.effect(() => {
