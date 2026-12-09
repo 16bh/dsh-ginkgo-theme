@@ -10,11 +10,7 @@ window.__ModuleLoader__.load({
     const column = frame + ' > [class$="_centerCol"]'
     const settingsKey = 'dsh.ginkgo-theme'
     const motionQuery = '(prefers-reduced-motion: reduce)'
-    const positions = [
-      [44, 95, -24, 25], [62, 96.5, 31, 22], [36, 97, 15, 20],
-      [58, 94.1, -61, 23], [50, 97.5, -18, 20], [31, 95.7, 61, 18],
-      [72, 96, -66, 20], [26, 97, 58, 19], [60, 93, 16, 17], [77, 97, -44, 19],
-    ]
+    const maxSettledLeaves = 10
 
     const palette = {
       '--dsw-alias-bg-base': { light: '#f8e8b4', dark: '#2c2216' },
@@ -65,12 +61,12 @@ window.__ModuleLoader__.load({
         '  background: var(--ginkgo-composer);',
         '}',
         scope + ' .dsh-ginkgo-leaf-layer {',
-        '  position: absolute; inset: 0 0 0 auto; width: min(12%, 146px);',
+        '  position: absolute; inset: 0;',
         '  overflow: hidden; pointer-events: none; user-select: none;',
         '}',
         scope + ' .dsh-ginkgo-leaf-layer img {',
         '  position: absolute; top: 0; left: 0; height: auto;',
-        '  opacity: 0; filter: drop-shadow(0 1px 1px #532e13a8);',
+        '  opacity: 0; filter: saturate(0.87) brightness(1.05);',
         '}',
         '@media (prefers-reduced-motion: reduce) {',
         '  ' + scope + ' .dsh-ginkgo-leaf-layer { display: none; }',
@@ -89,7 +85,7 @@ window.__ModuleLoader__.load({
       let pendingFrame
       let flight
       let settled = []
-      let nextPosition = 0
+      let previousStartX
 
       const random = (min, max) => min + Math.random() * (max - min)
 
@@ -114,32 +110,69 @@ window.__ModuleLoader__.load({
         }
       }
 
+      function sideBands() {
+        const composer = stage.parentElement.querySelector('[data-composer-card]')
+        if (!composer?.getClientRects().length) return []
+        const area = stage.getBoundingClientRect()
+        const card = composer.getBoundingClientRect()
+        // Leave room for the rotated leaf on both sides of the composer and transcript.
+        const clearance = 21
+        const left = Math.min(220, card.left - area.left - clearance)
+        const right = Math.max(area.width - 220, card.right - area.left + clearance)
+        return [[clearance, left], [right, area.width - clearance]]
+          .filter(([minimum, maximum]) => maximum - minimum >= 24)
+      }
+
       function drop() {
         schedule()
         if (flight || !stage?.isConnected || motion.matches || document.hidden || stage.parentElement.clientWidth < 660) return
-        const point = positions[nextPosition++ % positions.length]
+        const bands = sideBands()
+        if (bands.length === 0) return
+
+        let band = Math.floor(random(0, bands.length))
+        let startX = random(...bands[band])
+        if (bands.length === 2 && Math.abs(startX - previousStartX) < 36) {
+          band = 1 - band
+          startX = random(...bands[band])
+        }
+        previousStartX = startX
+        const [minimum, maximum] = bands[band]
+        const startY = random(5, 19)
+        const landingX = random(minimum, maximum)
+        const landingY = random(94, 97.5)
+        const sway = Math.min(random(10, 28), (maximum - minimum) / 3)
+        const direction = random(0, 1) < 0.5 ? -1 : 1
+        const landingOpacity = random(0.72, 0.82)
+        const percentX = x => x * 100 / stage.clientWidth
+        const point = [percentX(landingX), landingY, random(-68, 68)]
+        const end = transform(point, 1, 0.48)
+
+        function pose(progress, swing, rotation, scaleX = 1) {
+          const x = startX + (landingX - startX) * progress + swing * sway * direction
+          const y = startY + (landingY - startY) * progress
+          return transform([percentX(Math.max(minimum, Math.min(maximum, x))), y, rotation * direction], scaleX)
+        }
+
         const leaf = document.createElement('img')
         leaf.src = source
         leaf.alt = ''
         leaf.decoding = 'async'
-        leaf.style.width = point[3] + 'px'
+        leaf.style.width = random(18, 25) + 'px'
         stage.append(leaf)
-        const drift = random(-5, 5)
-        const end = transform(point, 1, 0.48)
         const animation = leaf.animate([
-          { transform: transform([43 + drift, 9, -25], 0.92), opacity: 0, offset: 0 },
-          { transform: transform([49 + drift, 20, 31]), opacity: 0.94, offset: 0.15 },
-          { transform: transform([30 + drift, 39, -36], 0.46), opacity: 0.91, offset: 0.36 },
-          { transform: transform([61 + drift, 60, 32]), opacity: 0.9, offset: 0.60 },
-          { transform: transform([42 + drift, 79, -29], 0.58), opacity: 0.89, offset: 0.82 },
-          { transform: end, opacity: 0.8, offset: 1 },
+          { transform: pose(0, 0, -25, 0.92), opacity: 0, offset: 0 },
+          { transform: pose(0.13, 0.65, 30), opacity: 0.88, offset: 0.15 },
+          { transform: pose(0.34, -1, -36, 0.49), opacity: 0.86, offset: 0.36 },
+          { transform: pose(0.59, 1, 32), opacity: 0.86, offset: 0.60 },
+          { transform: pose(0.81, -0.55, -25, 0.62), opacity: 0.83, offset: 0.82 },
+          { transform: end, opacity: landingOpacity, offset: 1 },
         ], { duration: random(6300, 8000), fill: 'both', easing: 'ease-in-out' })
         flight = { leaf, animation }
         animation.onfinish = () => {
           leaf.style.transform = end
-          leaf.style.opacity = '0.8'
+          leaf.style.opacity = String(landingOpacity)
           animation.cancel()
-          if (settled.length >= positions.length) settled.shift().leaf.remove()
+          if (settled.length >= maxSettledLeaves) settled.shift().leaf.remove()
           settled.push({ leaf, point })
           flight = undefined
         }
@@ -147,7 +180,16 @@ window.__ModuleLoader__.load({
 
       function refreshMotion() {
         stopFlight()
-        for (const { leaf, point } of settled) leaf.style.transform = transform(point, 1, 0.48)
+        const bands = stage?.isConnected ? sideBands() : []
+        settled = settled.filter(({ leaf, point }) => {
+          const x = stage.clientWidth * point[0] / 100
+          if (bands.some(([minimum, maximum]) => x >= minimum && x <= maximum)) {
+            leaf.style.transform = transform(point, 1, 0.48)
+            return true
+          }
+          leaf.remove()
+          return false
+        })
         schedule(2400, 3600)
       }
 
@@ -162,6 +204,7 @@ window.__ModuleLoader__.load({
         stage?.remove()
         stage = undefined
         settled = []
+        previousStartX = undefined
         if (!currentColumn) return
         stage = document.createElement('div')
         stage.className = 'dsh-ginkgo-leaf-layer'
