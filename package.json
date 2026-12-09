@@ -1,9 +1,19 @@
 {
   "name": "dsh-ginkgo-theme",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "沉浸式银杏林、暖金阅读遮罩与缓落银杏叶的 DSH 主题。",
+  "license": "MIT",
+  "author": "16bh",
+  "homepage": "https://github.com/16bh/dsh-ginkgo-theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/16bh/dsh-ginkgo-theme.git"
+  },
+  "bugs": {
+    "url": "https://github.com/16bh/dsh-ginkgo-theme/issues"
+  },
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "theme", "ginkgo"],
   "engines": { "dsh": ">=0.2.2-rc.5" },
   "exports": {
     ".": "./index.js",
@@ -11,7 +21,18 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./assets/leaf.webp"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "assets", "README.md"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "screenshots.json"
+  ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
